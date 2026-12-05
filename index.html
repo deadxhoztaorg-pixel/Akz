@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKZ / GUILD WAR - Free Fire Esports Tournament</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#0B0B0C',
+                            card: '#121214',
+                            border: '#222226',
+                            hover: '#1B1B1E',
+                            orange: '#FF4D00',
+                            orangeHover: '#E04400',
+                            textMuted: '#888890',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK & Live Connection -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-gltjKSRP6WlFXxcgvlhp7pN0eGHGC24",
+            authDomain: "akz-guild-war.firebaseapp.com",
+            projectId: "akz-guild-war",
+            storageBucket: "akz-guild-war.firebasestorage.app",
+            messagingSenderId: "79033992862",
+            appId: "1:79033992862:web:a8e24ec46771e114a61d8f",
+            measurementId: "G-0DL54YP6JT"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.db = db;
+        window.dbDocRef = doc(db, "tournament", "main_state");
+        window.firebaseModules = { doc, getDoc, setDoc, onSnapshot, runTransaction };
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0B0C;
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0B0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222226;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF4D00;
+        }
+        .backdrop-blur-custom {
+            backdrop-filter: blur(8px);
+            background-color: rgba(5, 5, 6, 0.85);
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-orange selection:text-white">
+
+    <!-- TOP TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none transition-all duration-300 w-11/12 max-w-md"></div>
+
+    <!-- NAVIGATION BAR -->
+    <header class="border-b border-brand-border bg-brand-bg/95 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Left Side: Logo & Title -->
+            <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+                <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="flex items-center gap-2.5 sm:gap-3 text-base sm:text-xl font-extrabold tracking-wider hover:opacity-90 transition min-w-0">
+                    <img src="akshay.png" alt="Akshay AKZ Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-brand-orange object-cover shadow-md shadow-brand-orange/30 shrink-0">
+                    <span class="tracking-widest truncate">AKZ / GUILD WAR</span>
+                </a>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold tracking-wide text-brand-textMuted">
+                <a href="#overview" class="hover:text-white transition">Overview</a>
+                <a href="#created-rooms-section" class="hover:text-white transition text-brand-orange">Created Rooms</a>
+                <a href="#registration" class="hover:text-white transition">Registration</a>
+                <a href="#leaderboard-section" class="hover:text-white transition text-brand-orange">Leaderboard</a>
+            </nav>
+
+            <!-- Right Side Controls (Auth, Admin, Mobile Menu Button) -->
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div id="auth-nav-container" class="flex items-center text-xs"></div>
+                
+                <button onclick="openAdminModal()" class="text-brand-orange hover:text-white border border-brand-orange/40 hover:border-brand-orange px-2.5 sm:px-3.5 py-1.5 rounded transition flex items-center gap-1.5 font-mono-code text-xs">
+                    <i class="fa-solid font-mono text-xs">🔒</i> <span class="hidden sm:inline">Admin</span>
+                </button>
+
+                <!-- Mobile Hamburger Toggle Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-white p-2 focus:outline-none">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-brand-border bg-brand-card px-4 py-4 space-y-3 font-mono-code text-sm">
+            <a href="#overview" onclick="toggleMobileMenu()" class="block text-brand-textMuted hover:text-white py-1">01 // Overview</a>
+            <a href="#created-rooms-section" onclick="toggleMobileMenu()" class="block text-brand-orange hover:text-white py-1">02 // Created Rooms</a>
+            <a href="#registration" onclick="toggleMobileMenu()" class="block text-brand-textMuted hover:text-white py-1">03 // Registration</a>
+            <a href="#leaderboard-section" onclick="toggleMobileMenu()" class="block text-brand-orange hover:text-white py-1">04 // Leaderboard</a>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-24">
+
+        <!-- HERO SECTION (OVERVIEW) -->
+        <section id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-block text-xs font-mono-code uppercase tracking-widest text-brand-orange font-bold bg-brand-orange/10 px-3 py-1 border border-brand-orange/20 rounded">
+                    AKSHAY AKZ PRESENTS // FREE FIRE
+                </div>
+                
+                <h1 class="text-4xl sm:text-7xl lg:text-8xl font-black tracking-tighter uppercase leading-none break-words">
+                    GUILD<br><span class="text-brand-orange">WAR.</span>
+                </h1>
+
+                <p class="text-brand-textMuted text-sm sm:text-base leading-relaxed max-w-xl font-medium">
+                    <strong class="text-white">15 slots. Two battlegrounds. One top spot.</strong><br>
+                    Bring your guild to Bermuda and Purgatory. Click register below to claim your slot instantly. Hosted by Akshay AKZ.
+                </p>
+
+                <div class="pt-2">
+                    <button id="main-hero-action-btn" onclick="handleDirectRegisterClick()" class="w-full sm:w-auto bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-4 px-8 rounded text-sm sm:text-base tracking-wide flex items-center justify-center sm:justify-start gap-3 transition shadow-lg shadow-brand-orange/20 group">
+                        <span id="hero-btn-text">Register Guild Slot</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-brand-card border border-brand-border p-6 sm:p-8 rounded-xl space-y-6 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-brand-orange/5 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <!-- Red Circle area: Registration Status Badge at the top -->
+                <div class="flex items-center justify-between font-mono-code text-xs">
+                    <div class="flex items-center gap-2">
+                        <span id="card-status-dot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        <span id="card-status-text" class="text-brand-textMuted font-bold uppercase tracking-wider">REGISTRATION CLOSED</span>
+                    </div>
+                </div>
+
+                <div class="text-xs font-mono-code text-brand-orange tracking-wider flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-brand-orange animate-ping"></span>
+                    THE GUILD WAR INVITATIONAL
+                </div>
+
+                <div class="space-y-1">
+                    <div class="text-5xl sm:text-6xl font-black tracking-tight text-white">15</div>
+                    <div class="text-lg font-extrabold uppercase text-white tracking-wider">GUILDS. ONE TOP SPOT.</div>
+                </div>
+
+                <div class="border-t border-brand-border pt-4 space-y-3 font-mono-code text-xs text-brand-textMuted">
+                    <div class="flex justify-between items-center">
+                        <span>BERMUDA + PURGATORY</span>
+                    </div>
+                    <div class="flex flex-col gap-1 border-t border-brand-border/40 pt-2">
+                        <span class="text-brand-orange font-bold">REGISTRATION WINDOW:</span>
+                        <span id="widget-reg-open-display" class="text-white">OPENS: Coming Soon</span>
+                        <span id="widget-reg-close-display" class="text-white">CLOSES: Coming Soon</span>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-brand-border/40 pt-2">
+                        <span class="text-brand-textMuted">PASSWORD TIME:</span>
+                        <span id="widget-schedule-display" class="text-white">Coming Soon</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-white pt-2 border-t border-brand-border/40">
+                        <i class="fa-solid fa-user-ninja text-brand-orange"></i>
+                        <span>HOSTED BY AKSHAY AKZ</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CREATED ROOMS -->
+        <section id="created-rooms-section" class="space-y-6 border-t border-brand-border/60 pt-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">01 // TOURNAMENT ROOMS</div>
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">CREATED ROOMS.</h2>
+                    <p class="text-brand-textMuted text-sm mt-1">Active tournament rooms created by admin. Credentials unlock automatically at password time.</p>
+                </div>
+            </div>
+
+            <div id="created-rooms-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- SECTION: LEADERBOARD & STANDINGS -->
+        <section id="leaderboard-section" class="space-y-6 border-t border-brand-border/60 pt-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">02 // STANDINGS</div>
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">LEADERBOARD.</h2>
+                    <p class="text-brand-textMuted text-sm mt-1">Official match standings & rankings (Published by Admin).</p>
+                </div>
+            </div>
+
+            <div id="public-leaderboard-container" class="bg-brand-card border border-brand-border rounded-xl overflow-hidden p-4 sm:p-6"></div>
+        </section>
+
+        <!-- SECTION: REGISTRATION -->
+        <section id="registration" class="space-y-6 border-t border-brand-border/60 pt-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">03 // REGISTRATION</div>
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">REGISTERED GUILDS.</h2>
+                    <p class="text-brand-textMuted text-sm mt-1">All successfully registered teams in the 15 available slots.</p>
+                </div>
+
+                <!-- Green Circle area: Status & Direct Register Button -->
+                <div class="flex flex-wrap items-center gap-3 text-xs font-mono-code">
+                    <button onclick="handleDirectRegisterClick()" class="bg-brand-orange hover:bg-brand-orangeHover text-white font-bold px-4 py-2 rounded text-xs transition flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-user-plus"></i> Register Slot
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span id="reg-status-dot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        <span id="reg-status-badge" class="text-brand-textMuted font-bold uppercase">Registration closed</span>
+                    </div>
+                    <span class="text-brand-border hidden sm:inline">|</span>
+                    <span id="claimed-count-text" class="text-brand-orange font-bold">0 / 15 slots claimed</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Registered Guilds List (15 Slots) -->
+            <div id="registered-guilds-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- SECTION 03: PLAY FOR THE TOP -->
+        <section class="space-y-6 border-t border-brand-border/60 pt-12 pb-8">
+            <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">04 // PLAY FOR THE TOP</div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">THE POINTS MATTER.</h2>
+                    <p class="text-brand-textMuted text-sm sm:text-base leading-relaxed max-w-2xl">
+                        Climb the total-points standings across Bermuda and Purgatory. Top-ranked guilds compete for the prize pool.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-4 bg-brand-card border border-brand-border p-6 rounded-xl flex items-center gap-5">
+                    <div class="text-brand-orange text-3xl sm:text-4xl p-3 bg-brand-orange/10 border border-brand-orange/20 rounded-lg shrink-0">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-mono-code text-brand-textMuted tracking-wider uppercase font-bold">PRIZE POOL</div>
+                        <div id="prize-pool-display" class="text-2xl sm:text-3xl font-black text-brand-orange tracking-tight mt-0.5">₹30,000 + trophies</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-brand-border py-8 bg-brand-bg text-xs font-mono-code text-brand-textMuted">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>AKZ / GUILD WAR</div>
+            <div>A COMMUNITY TOURNAMENT BY AKSHAY AKZ</div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- AUTHENTICATION MODAL -->
+    <div id="modal-auth" class="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-brand-border w-full max-w-md rounded-xl p-6 sm:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button onclick="closeAuthModal()" class="absolute top-6 right-6 text-brand-textMuted hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="text-xs font-mono-code text-brand-orange uppercase tracking-wider font-bold">
+                <span id="auth-modal-title">USER ACCOUNT</span>
+            </div>
+
+            <div>
+                <h3 id="auth-modal-heading" class="text-2xl sm:text-3xl font-black tracking-tight">Welcome back</h3>
+                <p id="auth-modal-sub" class="text-brand-textMuted text-xs mt-1">Sign in to book slots and view match details.</p>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Username</label>
+                    <input type="text" id="auth-username" placeholder="e.g. akz_gamer" required
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" required
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                </div>
+
+                <button type="submit" id="btn-auth-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-3 rounded text-sm tracking-wide flex items-center justify-between px-4 transition mt-2">
+                    <span id="auth-btn-text">Sign In</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="text-center pt-2 border-t border-brand-border/60">
+                <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="text-xs font-mono-code text-brand-textMuted hover:text-white transition">
+                    Don't have an account? <span class="text-brand-orange font-bold">Register here</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLAIM SLOT MODAL -->
+    <div id="modal-claim" class="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-brand-border w-full max-w-md rounded-xl p-6 sm:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button onclick="closeClaimModal()" class="absolute top-6 right-6 text-brand-textMuted hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="text-xs font-mono-code text-brand-orange uppercase tracking-wider font-bold">
+                <span>GUILD REGISTRATION // MAX 15 SLOTS</span>
+            </div>
+
+            <div>
+                <h3 class="text-2xl sm:text-3xl font-black tracking-tight">Register your guild.</h3>
+                <p class="text-brand-textMuted text-xs mt-1">Enter your details to claim the next available slot.</p>
+            </div>
+
+            <form onsubmit="handleClaimSubmit(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Guild Name</label>
+                    <input type="text" id="claim-guild-name" placeholder="e.g. Team AKZ" required
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Guild ID (5 to 10 digits number only)</label>
+                    <input type="text" id="claim-guild-id" placeholder="e.g. 30129" required pattern="\d{5,10}" maxlength="10" title="Guild ID must be between 5 and 10 digits with no letters"
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Discord username</label>
+                    <input type="text" id="claim-discord" placeholder="@your-handle" required
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                </div>
+
+                <button type="submit" id="btn-claim-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-3 rounded text-sm tracking-wide flex items-center justify-between px-4 transition mt-2">
+                    <span>Submit & Claim Slot</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CREATE TOURNAMENT ROOM POPUP MODAL -->
+    <div id="modal-create-room" class="fixed inset-0 z-[70] flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-brand-border w-full max-w-lg rounded-xl p-6 sm:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCreateRoomModal()" class="absolute top-6 right-6 text-brand-textMuted hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="text-xs font-mono-code text-brand-orange uppercase tracking-wider font-bold">CREATE TOURNAMENT ROOM</div>
+
+            <form onsubmit="handleCreateTournamentRoom(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Tournament Name (TR Name)</label>
+                    <input type="text" id="create-tr-name" placeholder="e.g. AKZ Pro League Finals" required
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Registration Open</label>
+                        <input type="datetime-local" id="create-reg-open" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Registration Close</label>
+                        <input type="datetime-local" id="create-reg-close" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Password Time</label>
+                        <input type="datetime-local" id="create-schedule" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Room ID</label>
+                        <input type="text" id="create-room-id" placeholder="8492019" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Room Password</label>
+                        <input type="text" id="create-room-pass" placeholder="akz2026" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-orange transition font-mono-code">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-3 rounded text-sm tracking-wide transition mt-2">
+                    Create & Publish Room
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN CONTROL ROOM MODAL -->
+    <div id="modal-admin" class="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-brand-border w-full max-w-5xl rounded-2xl p-4 sm:p-10 space-y-8 relative shadow-2xl max-h-[92vh] overflow-y-auto">
+            <button onclick="closeAdminModal()" class="absolute top-4 sm:top-6 right-4 sm:right-6 text-brand-textMuted hover:text-white transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <!-- Admin Login View -->
+            <div id="admin-view-login" class="space-y-6 max-w-md mx-auto py-12">
+                <div class="text-xs font-mono-code text-brand-orange uppercase tracking-wider font-bold">ADMIN ACCESS</div>
+                <div>
+                    <h3 class="text-3xl font-black tracking-tight">Admin control room.</h3>
+                    <p class="text-brand-textMuted text-xs mt-1">Sign in to manage rooms & points.</p>
+                </div>
+
+                <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Email or username</label>
+                        <input type="text" id="admin-user" placeholder="admin or admin@admin" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-3 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-mono-code text-brand-textMuted">Password</label>
+                        <input type="password" id="admin-pass" placeholder="••••••••" required
+                            class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-3 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                    </div>
+
+                    <button type="submit" id="btn-admin-login" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-3.5 rounded text-sm tracking-wide flex items-center justify-between px-4 transition mt-2">
+                        <span>Admin Login</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin Control Console View -->
+            <div id="admin-view-dashboard" class="space-y-8 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-brand-border pb-4 gap-4">
+                    <div>
+                        <div class="text-xs font-mono-code text-brand-orange uppercase tracking-wider font-bold">COMMAND CONSOLE</div>
+                        <h3 class="text-2xl sm:text-3xl font-black tracking-tight mt-1">Tournament Management Hub</h3>
+                    </div>
+                    <button onclick="adminLogout()" class="text-xs font-mono-code text-red-400 hover:underline text-left sm:text-right">Log out</button>
+                </div>
+
+                <!-- Global Settings & Actions -->
+                <div class="bg-brand-bg border border-brand-border p-4 sm:p-6 rounded-xl space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <span class="block text-xs font-mono-code text-brand-textMuted">Registration status</span>
+                            <div class="flex items-center gap-3 pt-1">
+                                <button type="button" onclick="toggleRegistrationStatus()" id="admin-status-toggle-btn" 
+                                    class="w-12 h-6 bg-zinc-700 rounded-full p-1 transition duration-200 ease-in-out relative">
+                                    <div id="admin-status-toggle-thumb" class="w-4 h-4 bg-white rounded-full transition transform translate-x-0"></div>
+                                </button>
+                                <span id="admin-status-text" class="text-xs font-mono-code font-bold text-red-400">CLOSED</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-xs font-mono-code text-brand-textMuted">Prize pool announcement</label>
+                            <input type="text" id="admin-prize-input" value="₹30,000 + trophies" 
+                                class="w-full bg-brand-card border border-brand-border rounded px-3.5 py-2.5 text-xs text-brand-orange font-bold font-mono-code focus:outline-none focus:border-brand-orange">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-brand-border/60 pt-4">
+                        <button onclick="openCreateRoomModal()" class="w-full sm:w-auto bg-brand-orange hover:bg-brand-orangeHover text-white text-xs font-bold font-mono-code px-5 py-3 rounded-lg transition flex items-center justify-center gap-2 shadow-lg shadow-brand-orange/20">
+                            <span>+ Create Tournament Room</span>
+                        </button>
+                        <button onclick="saveAdminGlobalSettings()" class="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold font-mono-code px-5 py-3 rounded-lg transition">
+                            Save Settings
+                        </button>
+                        <button onclick="publishLeaderboard()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold font-mono-code px-5 py-3 rounded-lg transition flex items-center justify-center gap-2">
+                            <span>Publish Leaderboard</span> <i class="fa-solid fa-bullhorn"></i>
+                        </button>
+                        <button onclick="removeLeaderboard()" class="w-full sm:w-auto bg-zinc-800 hover:bg-amber-900/60 text-amber-400 hover:text-white border border-amber-500/30 text-xs font-bold font-mono-code px-4 py-3 rounded-lg transition flex items-center justify-center gap-2">
+                            <span>Remove Leaderboard</span> <i class="fa-solid fa-eye-slash"></i>
+                        </button>
+                        <button onclick="openClearAllModal()" class="w-full sm:w-auto bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold font-mono-code px-5 py-3 rounded-lg transition flex items-center justify-center gap-2 sm:ml-auto">
+                            <span>Remove All / Clear All</span> <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manage Created Rooms -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-mono-code text-brand-textMuted uppercase font-bold tracking-wider">MANAGE CREATED ROOMS (EDIT ID & PASS)</h4>
+                    <div id="admin-rooms-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Slots & Match Points Management -->
+                <div class="space-y-4 pt-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h4 class="text-xs font-mono-code text-brand-textMuted uppercase font-bold tracking-wider">SLOTS & MATCH POINTS (1–12 MAIN / 13–15 BACKUP)</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openBackupRollModal()" class="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold font-mono-code px-4 py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-dice"></i> Backup Roll
+                            </button>
+                            <button onclick="calculateStandings()" class="w-full sm:w-auto bg-brand-orange hover:bg-brand-orangeHover text-white text-xs font-bold font-mono-code px-4 py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-calculator"></i> Calculate Standings & Totals
+                            </button>
+                        </div>
+                    </div>
+                    <div id="admin-slots-list" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BACKUP ROLL POPUP -->
+    <div id="modal-backup-roll" class="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-purple-500/50 w-full max-w-sm rounded-xl p-6 space-y-5 relative shadow-2xl">
+            <button onclick="closeBackupRollModal()" class="absolute top-4 right-4 text-brand-textMuted hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="text-xs font-mono-code text-purple-400 uppercase tracking-wider font-bold">ADMIN // BACKUP SELECTION</div>
+            <div>
+                <h3 class="text-2xl font-black text-white">Backup Roll</h3>
+                <p class="text-brand-textMuted text-xs mt-1">Choose how many claimed backup slots (13–15) should receive the Room ID and Password.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="executeBackupRoll(1)" class="bg-zinc-800 hover:bg-purple-700 border border-brand-border hover:border-purple-400 rounded-lg py-4 text-white font-black text-2xl transition">1</button>
+                <button onclick="executeBackupRoll(2)" class="bg-zinc-800 hover:bg-purple-700 border border-brand-border hover:border-purple-400 rounded-lg py-4 text-white font-black text-2xl transition">2</button>
+                <button onclick="executeBackupRoll(3)" class="bg-zinc-800 hover:bg-purple-700 border border-brand-border hover:border-purple-400 rounded-lg py-4 text-white font-black text-2xl transition">3</button>
+            </div>
+            <p class="text-[11px] text-brand-textMuted">Only selected, registered backup slots are revealed. The other backup slots stay hidden.</p>
+            <button onclick="closeBackupRollModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold py-2.5 rounded transition">Cancel</button>
+        </div>
+    </div>
+
+    <!-- REMOVE ALL CONFIRMATION -->
+    <div id="modal-clear-all" class="fixed inset-0 z-[70] flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-red-500/40 w-full max-w-sm rounded-xl p-6 space-y-5 relative shadow-2xl">
+            <div class="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-lg font-black uppercase text-white">Remove All Data?</h3>
+                <p class="text-brand-textMuted text-xs">This will delete all created rooms, reset all 15 slots, and cannot be undone.</p>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button onclick="closeClearAllModal()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded text-xs transition">
+                    Cancel
+                </button>
+                <button onclick="confirmRemoveAllData()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded text-xs transition">
+                    Yes, Remove All
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- FIREBASE LIVE REAL-TIME APP LOGIC -->
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = "fa-solid fa-xmark text-lg";
+            } else {
+                menu.classList.add('hidden');
+                icon.className = "fa-solid fa-bars text-lg";
+            }
+        }
+
+        function getInitialSlots() {
+            let slots = [];
+            for (let i = 0; i < 15; i++) {
+                slots.push({
+                    claimed: false,
+                    bookedBy: "",
+                    guildName: "",
+                    guildId: "",
+                    discord: "",
+                    match1: 0,
+                    match2: 0,
+                    totalPoints: 0,
+                    rank: "-"
+                });
+            }
+            return slots;
+        }
+
+        let state = {
+            isRegistrationOpen: false,
+            prizePoolText: "₹30,000 + trophies",
+            tournaments: [],
+            slots: getInitialSlots(),
+            users: [],
+            leaderboardPublished: false,
+            backupRevealedSlots: []
+        };
+
+        let currentUser = localStorage.getItem('akz_current_user') || null;
+        let isAdminLoggedIn = false;
+        let authMode = 'login';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkFirebaseInterval = setInterval(() => {
+                if (window.dbDocRef && window.firebaseModules) {
+                    clearInterval(checkFirebaseInterval);
+                    initFirebaseRealtimeSync();
+                }
+            }, 100);
+
+            const savedAdminLogin = localStorage.getItem('akz_admin_logged_in');
+            if (savedAdminLogin === 'true') {
+                isAdminLoggedIn = true;
+            }
+
+            renderAuthNav();
+
+            setInterval(() => {
+                checkAutomatedSchedule();
+            }, 1000);
+        });
+
+        function checkAutomatedSchedule() {
+            if (state.tournaments.length === 0) return;
+
+            const now = new Date().getTime();
+            let shouldBeOpen = false;
+            let slotFull = state.slots.every(s => s.claimed);
+
+            state.tournaments.forEach(tr => {
+                if (tr.regOpen && tr.regClose) {
+                    const openTime = new Date(tr.regOpen).getTime();
+                    const closeTime = new Date(tr.regClose).getTime();
+                    if (now >= openTime && now <= closeTime) {
+                        shouldBeOpen = true;
+                    }
+                }
+            });
+
+            if (slotFull) {
+                shouldBeOpen = false;
+            }
+
+            if (state.isRegistrationOpen !== shouldBeOpen) {
+                state.isRegistrationOpen = shouldBeOpen;
+                renderRegisteredGuildsList();
+                updateUIState();
+            }
+
+            renderCreatedRooms();
+        }
+
+        function initFirebaseRealtimeSync() {
+            const { onSnapshot } = window.firebaseModules;
+
+            onSnapshot(window.dbDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    state.isRegistrationOpen = data.isRegistrationOpen ?? false;
+                    state.prizePoolText = data.prizePoolText ?? "₹30,000 + trophies";
+                    state.tournaments = Array.isArray(data.tournaments) ? data.tournaments : [];
+                    state.users = Array.isArray(data.users) ? data.users : [];
+                    state.leaderboardPublished = data.leaderboardPublished ?? false;
+                    state.backupRevealedSlots = Array.isArray(data.backupRevealedSlots) ? data.backupRevealedSlots : [];
+                    
+                    if (Array.isArray(data.slots) && data.slots.length === 15) {
+                        state.slots = data.slots;
+                    } else {
+                        state.slots = getInitialSlots();
+                    }
+                } else {
+                    saveStateToFirebase();
+                }
+                renderRegisteredGuildsList();
+                renderCreatedRooms();
+                renderPublicLeaderboard();
+                renderAdminSlots();
+                renderAdminRooms();
+                updateUIState();
+                renderAuthNav();
+            }, (error) => {
+                console.error("Firestore sync error: ", error);
+            });
+        }
+
+        async function saveStateToFirebase() {
+            const { setDoc } = window.firebaseModules;
+            try {
+                await setDoc(window.dbDocRef, {
+                    isRegistrationOpen: state.isRegistrationOpen,
+                    prizePoolText: state.prizePoolText,
+                    tournaments: state.tournaments,
+                    slots: state.slots,
+                    users: state.users,
+                    leaderboardPublished: state.leaderboardPublished,
+                    backupRevealedSlots: state.backupRevealedSlots || []
+                });
+            } catch (e) {
+                console.error("Error saving to Firestore: ", e);
+            }
+        }
+
+        function renderAuthNav() {
+            const container = document.getElementById('auth-nav-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (currentUser) {
+                container.innerHTML = `
+                    <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono-code">
+                        <span class="text-brand-orange font-bold flex items-center gap-1.5 truncate max-w-[100px] sm:max-w-none"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUser)}</span>
+                        <button onclick="handleLogout()" class="text-red-400 hover:underline shrink-0">Logout</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button onclick="openAuthModal('login')" class="bg-brand-card hover:bg-brand-border text-white px-2.5 sm:px-3 py-1.5 rounded transition text-xs font-mono-code border border-brand-border">Login</button>
+                        <button onclick="openAuthModal('register')" class="bg-brand-orange hover:bg-brand-orangeHover text-white px-2.5 sm:px-3 py-1.5 rounded transition text-xs font-mono-code font-bold">Register</button>
+                    </div>
+                `;
+            }
+        }
+
+        function openAuthModal(mode = 'login') {
+            authMode = mode;
+            const modal = document.getElementById('modal-auth');
+            const heading = document.getElementById('auth-modal-heading');
+            const sub = document.getElementById('auth-modal-sub');
+            const btnText = document.getElementById('auth-btn-text');
+            const switchBtn = document.getElementById('auth-switch-btn');
+
+            if (mode === 'register') {
+                heading.innerText = "Create Account";
+                sub.innerText = "Register a normal account to book tournament slots.";
+                btnText.innerText = "Register Account";
+                switchBtn.innerHTML = `Already have an account? <span class="text-brand-orange font-bold">Login here</span>`;
+            } else {
+                heading.innerText = "Welcome back";
+                sub.innerText = "Sign in to access created rooms & room credentials.";
+                btnText.innerText = "Sign In";
+                switchBtn.innerHTML = `Don't have an account? <span class="text-brand-orange font-bold">Register here</span>`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('modal-auth').classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            openAuthModal(authMode);
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('auth-username').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+
+            if (authMode === 'register') {
+                const existing = state.users.find(u => u.username === username);
+                if (existing) {
+                    showToast("Username already exists! Choose another.", "error");
+                    return;
+                }
+
+                state.users.push({ username, password });
+                await saveStateToFirebase();
+
+                currentUser = username;
+                localStorage.setItem('akz_current_user', currentUser);
+                closeAuthModal();
+                renderAuthNav();
+                renderCreatedRooms();
+                showToast(`Account created successfully! Welcome ${username}`, "success");
+            } else {
+                const user = state.users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    showToast("Invalid username or password!", "error");
+                    return;
+                }
+
+                currentUser = username;
+                localStorage.setItem('akz_current_user', currentUser);
+                closeAuthModal();
+                renderAuthNav();
+                renderCreatedRooms();
+                showToast(`Logged in successfully as ${username}`, "success");
+            }
+
+            document.getElementById('auth-username').value = '';
+            document.getElementById('auth-password').value = '';
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('akz_current_user');
+            renderAuthNav();
+            renderCreatedRooms();
+            showToast("Logged out successfully", "info");
+        }
+
+        function formatDateTime(dtStr) {
+            if (!dtStr) return "Coming Soon";
+            try {
+                const d = new Date(dtStr);
+                if (isNaN(d.getTime())) return dtStr;
+                return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+            } catch (e) {
+                return "Coming Soon";
+            }
+        }
+
+        function renderCreatedRooms() {
+            const container = document.getElementById('created-rooms-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (state.tournaments.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-8 text-center text-xs font-mono-code text-brand-textMuted border border-brand-border/60 rounded-xl bg-brand-card">
+                        NO TOURNAMENT ROOMS CREATED YET BY ADMIN.
+                    </div>
+                `;
+                return;
+            }
+
+            const userSlotIndex = currentUser ? state.slots.findIndex(s => s.claimed && s.bookedBy === currentUser) : -1;
+            const userHasRegistered = userSlotIndex !== -1;
+            const isBackupUser = userSlotIndex >= 12;
+            const backupIsSelected = isBackupUser && (state.backupRevealedSlots || []).includes(userSlotIndex);
+            const now = new Date().getTime();
+
+            let sortedTournaments = [...state.tournaments].sort((a, b) => {
+                const aClose = a.regClose ? new Date(a.regClose).getTime() : 0;
+                const bClose = b.regClose ? new Date(b.regClose).getTime() : 0;
+                return aClose - bClose;
+            });
+
+            sortedTournaments.forEach((tr) => {
+                const card = document.createElement('div');
+                card.className = "bg-brand-card border border-brand-orange p-5 sm:p-6 rounded-xl space-y-4 shadow-xl";
+
+                const openTime = tr.regOpen ? new Date(tr.regOpen).getTime() : 0;
+                const closeTime = tr.regClose ? new Date(tr.regClose).getTime() : 0;
+                const revealTime = tr.schedule ? new Date(tr.schedule).getTime() : 0;
+
+                let statusBadge = `<span class="bg-zinc-800 text-brand-textMuted px-2.5 py-0.5 rounded text-[10px]">UPCOMING</span>`;
+                if (now >= openTime && now <= closeTime) {
+                    statusBadge = `<span class="bg-green-500/20 text-green-400 border border-green-500/40 px-2.5 py-0.5 rounded text-[10px] animate-pulse font-bold">🟢 ONGOING</span>`;
+                } else if (now > closeTime && now < revealTime) {
+                    statusBadge = `<span class="bg-zinc-800 text-brand-textMuted px-2.5 py-0.5 rounded text-[10px]">REGISTRATION CLOSED</span>`;
+                } else if (now >= revealTime) {
+                    statusBadge = `<span class="bg-brand-orange/20 text-brand-orange border border-brand-orange/40 px-2.5 py-0.5 rounded text-[10px] font-bold">MATCH LIVE / UNLOCKED</span>`;
+                }
+
+                let credentialsHtml = '';
+                const isPasswordTimeReached = now >= revealTime;
+                const canSeeCredentials = isBackupUser ? backupIsSelected : (userHasRegistered && userSlotIndex >= 0 && userSlotIndex < 12 && isPasswordTimeReached);
+
+                if (!currentUser) {
+                    credentialsHtml = `
+                        <div class="bg-brand-bg p-3 rounded border border-brand-border text-center text-xs text-brand-textMuted">
+                            Please <button onclick="openAuthModal('login')" class="text-brand-orange underline font-bold">Login</button> & register a slot to view Room ID & Password.
+                        </div>
+                    `;
+                } else if (!userHasRegistered) {
+                    credentialsHtml = `
+                        <div class="bg-brand-bg p-3 rounded border border-brand-border text-center text-xs text-brand-textMuted">
+                            You must register a slot in Registration below to view Room ID & Password.
+                        </div>
+                    `;
+                } else if (isBackupUser && !backupIsSelected) {
+                    credentialsHtml = `
+                        <div class="bg-brand-bg p-3 rounded border border-purple-500/30 text-center text-xs text-purple-300 font-mono-code">
+                            <i class="fa-solid fa-shield-halved"></i> Backup slot #${userSlotIndex + 1}. Credentials are hidden until Admin selects this slot in Backup Roll.
+                        </div>
+                    `;
+                } else if (!canSeeCredentials) {
+                    credentialsHtml = `
+                        <div class="bg-brand-bg p-3 rounded border border-brand-border text-center text-xs text-brand-orange font-mono-code">
+                            <i class="fa-solid fa-lock"></i> Room ID & Password will auto-reveal at: <br><strong class="text-white">${escapeHtml(formatDateTime(tr.schedule))}</strong>
+                        </div>
+                    `;
+                } else {
+                    credentialsHtml = `
+                        <div class="bg-brand-bg p-3 rounded border border-brand-border space-y-2 mt-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-brand-orange font-bold">Room ID:</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-white font-bold select-all break-all">${escapeHtml(tr.roomId)}</span>
+                                    <button onclick="copyToClipboard('${escapeHtml(tr.roomId)}', 'Room ID')" class="bg-zinc-800 hover:bg-zinc-700 text-brand-orange px-2 py-1 rounded text-xs shrink-0">Copy</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-brand-border/40 pt-2">
+                                <span class="text-brand-orange font-bold">Password:</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-white font-bold select-all break-all">${escapeHtml(tr.roomPass)}</span>
+                                    <button onclick="copyToClipboard('${escapeHtml(tr.roomPass)}', 'Password')" class="bg-zinc-800 hover:bg-zinc-700 text-brand-orange px-2 py-1 rounded text-xs shrink-0">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-xs font-mono-code gap-2">
+                        <span class="text-brand-orange font-bold uppercase truncate">${escapeHtml(tr.trName)}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="border-t border-brand-border pt-3 space-y-2 font-mono-code text-xs">
+                        <div class="flex justify-between gap-2"><span class="text-brand-textMuted shrink-0">Reg Opens:</span> <span class="text-white text-right">${escapeHtml(formatDateTime(tr.regOpen))}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-brand-textMuted shrink-0">Reg Closes:</span> <span class="text-white text-right">${escapeHtml(formatDateTime(tr.regClose))}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-brand-textMuted shrink-0">Password Time:</span> <span class="text-white text-right">${escapeHtml(formatDateTime(tr.schedule))}</span></div>
+                        ${credentialsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderRegisteredGuildsList() {
+            const container = document.getElementById('registered-guilds-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            state.slots.forEach((slot, index) => {
+                const slotNum = String(index + 1).padStart(2, '0');
+                const card = document.createElement('div');
+
+                if (slot.claimed) {
+                    card.className = "bg-brand-card border border-brand-orange/40 p-5 rounded-xl space-y-3 flex flex-col justify-between transition relative overflow-hidden";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center text-xs font-mono-code">
+                            <span class="text-brand-textMuted font-bold">SLOT #${slotNum}</span>
+                            <span class="text-brand-orange font-bold uppercase">REGISTERED</span>
+                        </div>
+                        <div class="py-2">
+                            <div class="font-extrabold text-lg tracking-wide uppercase text-white font-mono-code truncate">${escapeHtml(slot.guildName)}</div>
+                            <div class="text-xs font-mono-code text-brand-textMuted">Guild ID: ${escapeHtml(slot.guildId || '-')}</div>
+                            <div class="text-xs font-mono-code text-brand-textMuted truncate">Discord: ${escapeHtml(slot.discord || '-')}</div>
+                        </div>
+                        <div class="text-xs font-mono-code text-brand-textMuted border-t border-brand-border/60 pt-2 flex justify-between">
+                            <span>Total Points:</span>
+                            <span class="text-brand-orange font-bold">${slot.totalPoints || 0}</span>
+                        </div>
+                    `;
+                } else {
+                    card.className = "bg-brand-card border border-brand-border p-5 rounded-xl space-y-3 flex flex-col justify-between transition opacity-60";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center text-xs font-mono-code">
+                            <span class="text-brand-textMuted font-bold">SLOT #${slotNum}</span>
+                            <span class="text-brand-textMuted">AVAILABLE</span>
+                        </div>
+                        <div class="py-4 text-center space-y-1">
+                            <div class="text-xs font-mono-code text-brand-textMuted uppercase font-bold">Open Slot</div>
+                            <div class="text-xs text-brand-textMuted">Waiting for booking</div>
+                        </div>
+                        <div class="text-center text-xs font-mono-code text-brand-textMuted py-2 border-t border-brand-border/60">
+                            Unclaimed
+                        </div>
+                    `;
+                }
+                container.appendChild(card);
+            });
+        }
+
+        function renderPublicLeaderboard() {
+            const container = document.getElementById('public-leaderboard-container');
+            if (!container) return;
+
+            if (!state.leaderboardPublished) {
+                container.innerHTML = `
+                    <div class="py-12 text-center text-xs font-mono-code text-brand-textMuted">
+                        OFFICIAL LEADERBOARD HAS NOT BEEN PUBLISHED YET BY ADMIN. CHECK BACK LATER!
+                    </div>
+                `;
+                return;
+            }
+
+            const claimedSlots = state.slots.filter(s => s.claimed);
+            if (claimedSlots.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center text-xs font-mono-code text-brand-textMuted">
+                        NO GUILDS REGISTERED IN SLOTS YET.
+                    </div>
+                `;
+                return;
+            }
+
+            let sorted = [...claimedSlots].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+
+            let html = `
+                <div class="overflow-x-auto -mx-4 sm:mx-0">
+                    <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+                        <table class="min-w-full text-left font-mono-code text-xs">
+                            <thead>
+                                <tr class="border-b border-brand-border text-brand-textMuted">
+                                    <th class="py-3 px-3 sm:px-4">RANK</th>
+                                    <th class="py-3 px-3 sm:px-4">GUILD NAME</th>
+                                    <th class="py-3 px-3 sm:px-4">MATCH 1</th>
+                                    <th class="py-3 px-3 sm:px-4">MATCH 2</th>
+                                    <th class="py-3 px-3 sm:px-4 text-brand-orange">TOTAL POINTS</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-brand-border/40">
+            `;
+
+            sorted.forEach((slot, index) => {
+                let rankBadge = `#${index + 1}`;
+                if (index === 0) rankBadge = `<span class="text-amber-400 font-bold"><i class="fa-solid fa-crown"></i> 1ST</span>`;
+                else if (index === 1) rankBadge = `<span class="text-zinc-300 font-bold">2ND</span>`;
+                else if (index === 2) rankBadge = `<span class="text-amber-600 font-bold">3RD</span>`;
+
+                html += `
+                    <tr class="hover:bg-brand-hover/50 transition">
+                        <td class="py-3.5 px-3 sm:px-4 font-bold text-white whitespace-nowrap">${rankBadge}</td>
+                        <td class="py-3.5 px-3 sm:px-4 font-extrabold uppercase text-white whitespace-nowrap">${escapeHtml(slot.guildName)}</td>
+                        <td class="py-3.5 px-3 sm:px-4 text-brand-textMuted whitespace-nowrap">${slot.match1 || 0}</td>
+                        <td class="py-3.5 px-3 sm:px-4 text-brand-textMuted whitespace-nowrap">${slot.match2 || 0}</td>
+                        <td class="py-3.5 px-3 sm:px-4 font-black text-brand-orange text-sm whitespace-nowrap">${slot.totalPoints || 0}</td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table></div></div>`;
+            container.innerHTML = html;
+        }
+
+        function copyToClipboard(text, label) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`${label} copied to clipboard!`, "success");
+            }).catch(err => {
+                showToast("Failed to copy", "error");
+            });
+        }
+
+        function updateUIState() {
+            const claimedCount = state.slots.filter(s => s.claimed).length;
+            const countText = document.getElementById('claimed-count-text');
+            if (countText) countText.innerText = `${claimedCount} / 15 slots claimed`;
+            
+            const statusDot = document.getElementById('reg-status-dot');
+            const statusBadge = document.getElementById('reg-status-badge');
+            
+            const cardStatusDot = document.getElementById('card-status-dot');
+            const cardStatusText = document.getElementById('card-status-text');
+
+            const toggleThumb = document.getElementById('admin-status-toggle-thumb');
+            const toggleBtn = document.getElementById('admin-status-toggle-btn');
+            const toggleText = document.getElementById('admin-status-text');
+
+            if (state.isRegistrationOpen) {
+                if (statusDot) statusDot.className = "w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse";
+                if (statusBadge) {
+                    statusBadge.innerText = "Registration open";
+                    statusBadge.className = "text-green-400 font-bold uppercase";
+                }
+
+                if (cardStatusDot) cardStatusDot.className = "w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse";
+                if (cardStatusText) {
+                    cardStatusText.innerText = "REGISTRATION OPEN";
+                    cardStatusText.className = "text-green-400 font-bold uppercase tracking-wider";
+                }
+
+                if (toggleBtn && toggleThumb && toggleText) {
+                    toggleBtn.className = "w-12 h-6 bg-brand-orange rounded-full p-1 transition duration-200 ease-in-out relative";
+                    toggleThumb.className = "w-4 h-4 bg-white rounded-full transition transform translate-x-6";
+                    toggleText.innerText = "OPEN";
+                    toggleText.className = "text-xs font-mono-code font-bold text-green-400";
+                }
+            } else {
+                if (statusDot) statusDot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                if (statusBadge) {
+                    statusBadge.innerText = "Registration closed";
+                    statusBadge.className = "text-brand-textMuted font-bold uppercase";
+                }
+
+                if (cardStatusDot) cardStatusDot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                if (cardStatusText) {
+                    cardStatusText.innerText = "REGISTRATION CLOSED";
+                    cardStatusText.className = "text-brand-textMuted font-bold uppercase tracking-wider";
+                }
+
+                if (toggleBtn && toggleThumb && toggleText) {
+                    toggleBtn.className = "w-12 h-6 bg-zinc-700 rounded-full p-1 transition duration-200 ease-in-out relative";
+                    toggleThumb.className = "w-4 h-4 bg-white rounded-full transition transform translate-x-0";
+                    toggleText.innerText = "CLOSED";
+                    toggleText.className = "text-xs font-mono-code font-bold text-red-400";
+                }
+            }
+
+            const prizeDisplay = document.getElementById('prize-pool-display');
+            if (prizeDisplay) prizeDisplay.innerText = state.prizePoolText;
+            
+            const prizeInput = document.getElementById('admin-prize-input');
+            if (prizeInput) prizeInput.value = state.prizePoolText;
+
+            if (state.tournaments.length > 0) {
+                const latest = state.tournaments[0];
+                const regOpenDisplay = document.getElementById('widget-reg-open-display');
+                if (regOpenDisplay) regOpenDisplay.innerText = `OPENS: ${formatDateTime(latest.regOpen)}`;
+
+                const regCloseDisplay = document.getElementById('widget-reg-close-display');
+                if (regCloseDisplay) regCloseDisplay.innerText = `CLOSES: ${formatDateTime(latest.regClose)}`;
+
+                const scheduleDisplay = document.getElementById('widget-schedule-display');
+                if (scheduleDisplay) scheduleDisplay.innerText = formatDateTime(latest.schedule);
+            } else {
+                const regOpenDisplay = document.getElementById('widget-reg-open-display');
+                if (regOpenDisplay) regOpenDisplay.innerText = `OPENS: Coming Soon`;
+                const regCloseDisplay = document.getElementById('widget-reg-close-display');
+                if (regCloseDisplay) regCloseDisplay.innerText = `CLOSES: Coming Soon`;
+                const scheduleDisplay = document.getElementById('widget-schedule-display');
+                if (scheduleDisplay) scheduleDisplay.innerText = `Coming Soon`;
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `px-5 py-3 rounded-lg shadow-xl text-xs font-mono-code font-bold flex items-center gap-3 border transition-all duration-300 transform translate-y-[-10px] opacity-0 ${
+                type === 'error' ? 'bg-zinc-900 text-red-400 border-red-500/50' : 
+                type === 'success' ? 'bg-zinc-900 text-white border-brand-orange' : 
+                'bg-zinc-900 text-white border-brand-border'
+            }`;
+            
+            const icon = type === 'error' ? 'fa-triangle-exclamation text-red-400' : 'fa-circle-info text-brand-orange';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span class="break-words">${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function handleDirectRegisterClick() {
+            if (!currentUser) {
+                showToast("Please login or register an account first!", "error");
+                openAuthModal('login');
+                return;
+            }
+            if (!state.isRegistrationOpen) {
+                showToast("Registration is currently closed", "error");
+                return;
+            }
+            const firstOpenIndex = state.slots.findIndex(s => !s.claimed);
+            if (firstOpenIndex === -1) {
+                showToast("All 15 tournament slots are fully booked!", "error");
+                return;
+            }
+            promptClaimSlot();
+        }
+
+        function promptClaimSlot() {
+            if (!currentUser) {
+                showToast("Please login or register an account first!", "error");
+                openAuthModal('login');
+                return;
+            }
+            if (!state.isRegistrationOpen) {
+                showToast("Registration is currently closed", "error");
+                return;
+            }
+
+            document.getElementById('modal-claim').classList.remove('hidden');
+        }
+
+        function closeClaimModal() {
+            document.getElementById('modal-claim').classList.add('hidden');
+        }
+
+        async function handleClaimSubmit(e) {
+            e.preventDefault();
+
+            if (!state.isRegistrationOpen) {
+                showToast("Registration is currently closed", "error");
+                closeClaimModal();
+                return;
+            }
+
+            const guildName = document.getElementById('claim-guild-name').value.trim();
+            const guildId = document.getElementById('claim-guild-id').value.trim();
+            const discord = document.getElementById('claim-discord').value.trim();
+
+            if (!/^\d{5,10}$/.test(guildId)) {
+                showToast("Guild ID must be a 5 to 10 digit number (no letters)", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-claim-submit');
+            if (btn) btn.innerHTML = `<span>Booking Slot...</span> <i class="fa-solid fa-spinner animate-spin"></i>`;
+
+            const { runTransaction } = window.firebaseModules;
+
+            try {
+                let successMessage = "";
+                await runTransaction(window.db, async (transaction) => {
+                    const docSnap = await transaction.get(window.dbDocRef);
+                    if (!docSnap.exists()) {
+                        throw new Error("Tournament data not found.");
+                    }
+
+                    const data = docSnap.data();
+                    let currentSlots = Array.isArray(data.slots) ? data.slots : getInitialSlots();
+
+                    const normalizedGuildName = guildName.toLowerCase();
+                    const normalizedDiscord = discord.toLowerCase();
+                    
+                    const existingDuplicate = currentSlots.some(s => 
+                        s.claimed && (
+                            s.guildName.trim().toLowerCase() === normalizedGuildName || 
+                            s.guildId.trim() === guildId ||
+                            s.discord.trim().toLowerCase() === normalizedDiscord
+                        )
+                    );
+
+                    if (existingDuplicate) {
+                        throw new Error("This Guild Name, Guild ID, or Discord Username is already registered!");
+                    }
+
+                    const nextOpenIndex = currentSlots.findIndex(s => !s.claimed);
+                    if (nextOpenIndex === -1) {
+                        throw new Error("Slot was just taken! All 15 tournament slots are fully booked.");
+                    }
+
+                    currentSlots[nextOpenIndex] = {
+                        claimed: true,
+                        bookedBy: currentUser,
+                        guildName: guildName,
+                        guildId: guildId,
+                        discord: discord,
+                        match1: 0,
+                        match2: 0,
+                        totalPoints: 0,
+                        rank: "-"
+                    };
+
+                    transaction.update(window.dbDocRef, { slots: currentSlots });
+                    successMessage = `Successfully registered ${guildName} to Slot #${nextOpenIndex + 1}!`;
+                });
+
+                if (btn) btn.innerHTML = `<span>Submit & Claim Slot</span> <i class="fa-solid fa-arrow-right"></i>`;
+
+                document.getElementById('claim-guild-name').value = '';
+                document.getElementById('claim-guild-id').value = '';
+                document.getElementById('claim-discord').value = '';
+
+                closeClaimModal();
+                showToast(successMessage, "success");
+
+            } catch (err) {
+                if (btn) btn.innerHTML = `<span>Submit & Claim Slot</span> <i class="fa-solid fa-arrow-right"></i>`;
+                showToast(err.message || "Failed to book slot. Try again!", "error");
+            }
+        }
+
+        // ADMIN CONTROLS & POINTS CALCULATION
+        function openAdminModal() {
+            const adminModal = document.getElementById('modal-admin');
+            if (adminModal) adminModal.classList.remove('hidden');
+
+            const loginView = document.getElementById('admin-view-login');
+            const dashView = document.getElementById('admin-view-dashboard');
+
+            if (isAdminLoggedIn) {
+                if (loginView) loginView.classList.add('hidden');
+                if (dashView) dashView.classList.remove('hidden');
+                renderAdminSlots();
+                renderAdminRooms();
+            } else {
+                if (loginView) loginView.classList.remove('hidden');
+                if (dashView) dashView.classList.add('hidden');
+            }
+            updateUIState();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('modal-admin').classList.add('hidden');
+        }
+
+        function openCreateRoomModal() {
+            document.getElementById('modal-create-room').classList.remove('hidden');
+        }
+
+        function closeCreateRoomModal() {
+            document.getElementById('modal-create-room').classList.add('hidden');
+        }
+
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            const user = document.getElementById('admin-user').value.trim();
+            const pass = document.getElementById('admin-pass').value;
+
+            if ((user === 'admin' || user === 'admin@admin') && pass === 'admin@akz') {
+                isAdminLoggedIn = true;
+                localStorage.setItem('akz_admin_logged_in', 'true');
+
+                document.getElementById('admin-view-login').classList.add('hidden');
+                document.getElementById('admin-view-dashboard').classList.remove('hidden');
+                
+                updateUIState();
+                renderAdminSlots();
+                renderAdminRooms();
+                showToast("Welcome back admin", "success");
+            } else {
+                showToast("Invalid email or password", "error");
+            }
+        }
+
+        function adminLogout() {
+            isAdminLoggedIn = false;
+            localStorage.removeItem('akz_admin_logged_in');
+            document.getElementById('admin-view-dashboard').classList.add('hidden');
+            document.getElementById('admin-view-login').classList.remove('hidden');
+            showToast("Logged out successfully", "info");
+        }
+
+        async function toggleRegistrationStatus() {
+            state.isRegistrationOpen = !state.isRegistrationOpen;
+            await saveStateToFirebase();
+        }
+
+        async function saveAdminGlobalSettings() {
+            const prizeInput = document.getElementById('admin-prize-input');
+            if (prizeInput) state.prizePoolText = prizeInput.value;
+            await saveStateToFirebase();
+            showToast("Global settings updated", "success");
+        }
+
+        async function handleCreateTournamentRoom(e) {
+            e.preventDefault();
+            const trName = document.getElementById('create-tr-name').value.trim();
+            const regOpen = document.getElementById('create-reg-open').value;
+            const regClose = document.getElementById('create-reg-close').value;
+            const schedule = document.getElementById('create-schedule').value;
+            const roomId = document.getElementById('create-room-id').value.trim();
+            const roomPass = document.getElementById('create-room-pass').value.trim();
+
+            state.tournaments.push({
+                trName,
+                regOpen,
+                regClose,
+                schedule,
+                roomId,
+                roomPass
+            });
+
+            await saveStateToFirebase();
+            closeCreateRoomModal();
+
+            document.getElementById('create-tr-name').value = '';
+            document.getElementById('create-reg-open').value = '';
+            document.getElementById('create-reg-close').value = '';
+            document.getElementById('create-schedule').value = '';
+            document.getElementById('create-room-id').value = '';
+            document.getElementById('create-room-pass').value = '';
+
+            renderCreatedRooms();
+            renderAdminRooms();
+            showToast(`Tournament room '${trName}' created successfully!`, "success");
+        }
+
+        function renderAdminRooms() {
+            const container = document.getElementById('admin-rooms-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (state.tournaments.length === 0) {
+                container.innerHTML = `<div class="text-xs font-mono-code text-brand-textMuted p-2">No rooms created.</div>`;
+                return;
+            }
+
+            state.tournaments.forEach((tr, index) => {
+                const item = document.createElement('div');
+                item.className = "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono-code bg-brand-card p-3 rounded-xl border border-brand-border/60";
+                item.innerHTML = `
+                    <div class="space-y-1 w-full sm:w-auto">
+                        <div class="text-brand-orange font-bold truncate">${escapeHtml(tr.trName)}</div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span>ID:</span>
+                            <input type="text" id="edit-id-${index}" value="${escapeHtml(tr.roomId)}" class="bg-brand-bg border border-brand-border rounded px-2 py-1 text-xs text-white w-24 sm:w-28 font-mono-code">
+                            <span>Pass:</span>
+                            <input type="text" id="edit-pass-${index}" value="${escapeHtml(tr.roomPass)}" class="bg-brand-bg border border-brand-border rounded px-2 py-1 text-xs text-white w-24 sm:w-28 font-mono-code">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-brand-border/40">
+                        <button onclick="updateRoomCredentials(${index})" class="bg-brand-orange text-white px-3 py-1.5 rounded font-bold">Save</button>
+                        <button onclick="removeTournamentRoom(${index})" class="text-red-400 hover:underline">Delete</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        async function updateRoomCredentials(index) {
+            const newId = document.getElementById(`edit-id-${index}`).value.trim();
+            const newPass = document.getElementById(`edit-pass-${index}`).value.trim();
+
+            if (index >= 0 && index < state.tournaments.length) {
+                state.tournaments[index].roomId = newId;
+                state.tournaments[index].roomPass = newPass;
+                await saveStateToFirebase();
+                renderCreatedRooms();
+                showToast(`Updated credentials for ${state.tournaments[index].trName}`, "success");
+            }
+        }
+
+        async function removeTournamentRoom(index) {
+            if (index >= 0 && index < state.tournaments.length) {
+                state.tournaments.splice(index, 1);
+                await saveStateToFirebase();
+                renderCreatedRooms();
+                renderAdminRooms();
+                showToast("Tournament room deleted", "success");
+            }
+        }
+
+        function openBackupRollModal() {
+            if (!isAdminLoggedIn) {
+                showToast("Admin login required", "error");
+                return;
+            }
+            document.getElementById('modal-backup-roll').classList.remove('hidden');
+        }
+
+        function closeBackupRollModal() {
+            document.getElementById('modal-backup-roll').classList.add('hidden');
+        }
+
+        async function executeBackupRoll(count) {
+            if (!isAdminLoggedIn) {
+                showToast("Admin login required", "error");
+                closeBackupRollModal();
+                return;
+            }
+            const availableBackupIndexes = [12, 13, 14].filter(index => state.slots[index] && state.slots[index].claimed);
+            if (availableBackupIndexes.length === 0) {
+                showToast("No registered backup slots are available (slots 13–15).", "error");
+                return;
+            }
+            // Fisher–Yates shuffle ensures distinct, randomly selected backup slots.
+            const shuffled = [...availableBackupIndexes];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            state.backupRevealedSlots = shuffled.slice(0, Math.min(count, shuffled.length)).sort((a, b) => a - b);
+            await saveStateToFirebase();
+            renderCreatedRooms();
+            closeBackupRollModal();
+            const chosen = state.backupRevealedSlots.map(index => `#${index + 1}`).join(', ');
+            showToast(`Backup Roll complete. Revealed slot${state.backupRevealedSlots.length === 1 ? '' : 's'}: ${chosen}`, "success");
+        }
+
+        function renderAdminSlots() {
+            const container = document.getElementById('admin-slots-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            state.slots.forEach((slot, index) => {
+                const item = document.createElement('div');
+                item.className = "flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs font-mono-code bg-brand-card p-3.5 rounded-xl border border-brand-border/60";
+                
+                const slotNum = String(index + 1).padStart(2, '0');
+                if (slot.claimed) {
+                    item.innerHTML = `
+                        <div class="flex items-center gap-2 sm:gap-3 truncate">
+                            <span class="${index >= 12 ? 'text-purple-400' : 'text-brand-orange'} font-bold shrink-0">#${slotNum}${index >= 12 ? ' BACKUP' : ''}</span>
+                            <span class="text-white font-bold uppercase truncate">${escapeHtml(slot.guildName)}</span>
+                            <span class="text-brand-textMuted truncate hidden sm:inline">(${escapeHtml(slot.discord)})</span>
+                        </div>
+                        <div class="flex items-center gap-2 sm:gap-3 justify-between md:justify-end">
+                            <div class="flex items-center gap-1">
+                                <span class="text-brand-textMuted">M1:</span>
+                                <input type="number" id="m1-${index}" value="${slot.match1 || 0}" class="bg-brand-bg border border-brand-border rounded px-2 py-1 text-xs text-white w-14 sm:w-16 text-center font-mono-code">
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <span class="text-brand-textMuted">M2:</span>
+                                <input type="number" id="m2-${index}" value="${slot.match2 || 0}" class="bg-brand-bg border border-brand-border rounded px-2 py-1 text-xs text-white w-14 sm:w-16 text-center font-mono-code">
+                            </div>
+                            <button onclick="saveMatchPoints(${index})" class="bg-zinc-800 hover:bg-zinc-700 text-brand-orange px-2.5 sm:px-3 py-1 rounded font-bold shrink-0">Set</button>
+                            <button onclick="removeSlotRegistration(${index})" class="text-red-400 hover:underline shrink-0 ml-1">Free</button>
+                        </div>
+                    `;
+                } else {
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="${index >= 12 ? 'text-purple-400' : 'text-brand-textMuted'} font-bold">#${slotNum}${index >= 12 ? ' BACKUP' : ''}</span>
+                            <span class="text-brand-textMuted italic">Available / Unclaimed Slot</span>
+                        </div>
+                        <span class="text-zinc-600">--</span>
+                    `;
+                }
+                container.appendChild(item);
+            });
+        }
+
+        async function saveMatchPoints(index) {
+            const m1 = parseInt(document.getElementById(`m1-${index}`).value) || 0;
+            const m2 = parseInt(document.getElementById(`m2-${index}`).value) || 0;
+
+            state.slots[index].match1 = m1;
+            state.slots[index].match2 = m2;
+            state.slots[index].totalPoints = m1 + m2;
+
+            await saveStateToFirebase();
+            showToast(`Saved points for slot #${index + 1}`, "success");
+        }
+
+        async function calculateStandings() {
+            state.slots.forEach((slot, index) => {
+                if (slot.claimed) {
+                    const m1Input = document.getElementById(`m1-${index}`);
+                    const m2Input = document.getElementById(`m2-${index}`);
+                    if (m1Input && m2Input) {
+                        slot.match1 = parseInt(m1Input.value) || 0;
+                        slot.match2 = parseInt(m2Input.value) || 0;
+                    }
+                    slot.totalPoints = (slot.match1 || 0) + (slot.match2 || 0);
+                }
+            });
+
+            await saveStateToFirebase();
+            renderAdminSlots();
+            showToast("Successfully calculated total points and rankings!", "success");
+        }
+
+        async function publishLeaderboard() {
+            state.leaderboardPublished = true;
+            await saveStateToFirebase();
+            renderPublicLeaderboard();
+            showToast("Leaderboard published successfully!", "success");
+        }
+
+        async function removeLeaderboard() {
+            state.leaderboardPublished = false;
+            await saveStateToFirebase();
+            renderPublicLeaderboard();
+            showToast("Leaderboard unpublished/hidden from public view", "info");
+        }
+
+        function openClearAllModal() {
+            document.getElementById('modal-clear-all').classList.remove('hidden');
+        }
+
+        function closeClearAllModal() {
+            document.getElementById('modal-clear-all').classList.add('hidden');
+        }
+
+        async function confirmRemoveAllData() {
+            state.slots = getInitialSlots();
+            state.backupRevealedSlots = [];
+            state.tournaments = [];
+            state.leaderboardPublished = false;
+            await saveStateToFirebase();
+            closeClearAllModal();
+            renderCreatedRooms();
+            renderPublicLeaderboard();
+            renderAdminSlots();
+            renderAdminRooms();
+            showToast("All data and rooms removed successfully", "success");
+        }
+
+        async function removeSlotRegistration(index) {
+            if (index >= 0 && index < 15) {
+                const freedName = state.slots[index].guildName;
+                state.slots[index] = {
+                    claimed: false,
+                    bookedBy: "",
+                    guildName: "",
+                    guildId: "",
+                    discord: "",
+                    match1: 0,
+                    match2: 0,
+                    totalPoints: 0,
+                    rank: "-"
+                };
+                state.backupRevealedSlots = (state.backupRevealedSlots || []).filter(slotIndex => slotIndex !== index);
+                await saveStateToFirebase();
+                renderRegisteredGuildsList();
+                renderCreatedRooms();
+                renderAdminSlots();
+                showToast(`Freed slot #${String(index + 1).padStart(2, '0')} (${freedName})`, "success");
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
