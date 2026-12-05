@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKZ / GUILD WAR - Free Fire Esports Tournament</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#0B0B0C',
+                            card: '#121214',
+                            border: '#222226',
+                            hover: '#1B1B1E',
+                            orange: '#FF4D00',
+                            orangeHover: '#E04400',
+                            textMuted: '#888890',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK & Live Connection -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-gltjKSRP6WlFXxcgvlhp7pN0eGHGC24",
+            authDomain: "akz-guild-war.firebaseapp.com",
+            projectId: "akz-guild-war",
+            storageBucket: "akz-guild-war.firebasestorage.app",
+            messagingSenderId: "79033992862",
+            appId: "1:79033992862:web:a8e24ec46771e114a61d8f",
+            measurementId: "G-0DL54YP6JT"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.db = db;
+        window.dbDocRef = doc(db, "tournament", "main_state");
+        window.firebaseModules = { doc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction };
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0B0C;
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0B0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222226;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF4D00;
+        }
+        .backdrop-blur-custom {
+            backdrop-filter: blur(8px);
+            background-color: rgba(5, 5, 6, 0.85);
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-orange selection:text-white">
+
+    <!-- TOP TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none transition-all duration-300 w-11/12 max-w-md"></div>
+
+    <!-- NAVIGATION BAR -->
+    <header class="border-b border-brand-border bg-brand-bg/95 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Left Side: Logo & Title -->
+            <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+                <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="flex items-center gap-2.5 sm:gap-3 text-base sm:text-xl font-extrabold tracking-wider hover:opacity-90 transition min-w-0">
+                    <img src="akshay.png" alt="Akshay AKZ Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-brand-orange object-cover shadow-md shadow-brand-orange/30 shrink-0">
+                    <span class="tracking-widest truncate">AK
