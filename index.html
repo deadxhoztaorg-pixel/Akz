@@ -110,4 +110,239 @@
             <div class="flex items-center gap-3 sm:gap-6 min-w-0">
                 <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="flex items-center gap-2.5 sm:gap-3 text-base sm:text-xl font-extrabold tracking-wider hover:opacity-90 transition min-w-0">
                     <img src="akshay.png" alt="Akshay AKZ Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-brand-orange object-cover shadow-md shadow-brand-orange/30 shrink-0">
-                    <span class="tracking-widest truncate">AK
+                    <span class="tracking-widest truncate">AKZ / GUILD WAR</span>
+                </a>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold tracking-wide text-brand-textMuted">
+                <a href="#overview" class="hover:text-white transition">Overview</a>
+                <a href="#created-rooms-section" class="hover:text-white transition text-brand-orange">Created Rooms</a>
+                <a href="#registration" class="hover:text-white transition">Registration</a>
+                <a href="#leaderboard-section" class="hover:text-white transition text-brand-orange">Leaderboard</a>
+            </nav>
+
+            <!-- Right Side Controls (Auth, Admin, Mobile Menu Button) -->
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div id="auth-nav-container" class="flex items-center text-xs"></div>
+                
+                <button onclick="openAdminModal()" class="text-brand-orange hover:text-white border border-brand-orange/40 hover:border-brand-orange px-2.5 sm:px-3.5 py-1.5 rounded transition flex items-center gap-1.5 font-mono-code text-xs">
+                    <i class="fa-solid fa-lock text-xs"></i> <span class="hidden sm:inline">Admin</span>
+                </button>
+
+                <!-- Mobile Hamburger Toggle Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-white p-2 focus:outline-none">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-brand-border bg-brand-card px-4 py-4 space-y-3 font-mono-code text-sm">
+            <a href="#overview" onclick="toggleMobileMenu()" class="block text-brand-textMuted hover:text-white py-1">01 // Overview</a>
+            <a href="#created-rooms-section" onclick="toggleMobileMenu()" class="block text-brand-orange hover:text-white py-1">02 // Created Rooms</a>
+            <a href="#registration" onclick="toggleMobileMenu()" class="block text-brand-textMuted hover:text-white py-1">03 // Registration</a>
+            <a href="#leaderboard-section" onclick="toggleMobileMenu()" class="block text-brand-orange hover:text-white py-1">04 // Leaderboard</a>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-24">
+
+        <!-- HERO SECTION (OVERVIEW) -->
+        <section id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-block text-xs font-mono-code uppercase tracking-widest text-brand-orange font-bold bg-brand-orange/10 px-3 py-1 border border-brand-orange/20 rounded">
+                    AKSHAY AKZ PRESENTS // FREE FIRE
+                </div>
+                
+                <h1 class="text-4xl sm:text-7xl lg:text-8xl font-black tracking-tighter uppercase leading-none break-words">
+                    GUILD<br><span class="text-brand-orange">WAR.</span>
+                </h1>
+
+                <p class="text-brand-textMuted text-sm sm:text-base leading-relaxed max-w-xl font-medium">
+                    <strong class="text-white">12 Main + 3 Backup slots. Two battlegrounds. One top spot.</strong><br>
+                    Bring your guild to Bermuda and Purgatory. Slots 1–12 play main; Slots 13–15 serve as backup squads. Hosted by Akshay AKZ.
+                </p>
+
+                <div class="pt-2">
+                    <button id="main-hero-action-btn" onclick="handleDirectRegisterClick()" class="w-full sm:w-auto bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-4 px-8 rounded text-sm sm:text-base tracking-wide flex items-center justify-center sm:justify-start gap-3 transition shadow-lg shadow-brand-orange/20 group">
+                        <span id="hero-btn-text">Register Guild Slot</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-brand-card border border-brand-border p-6 sm:p-8 rounded-xl space-y-6 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-brand-orange/5 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div class="flex items-center justify-between font-mono-code text-xs">
+                    <div class="flex items-center gap-2">
+                        <span id="card-status-dot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        <span id="card-status-text" class="text-brand-textMuted font-bold uppercase tracking-wider">REGISTRATION CLOSED</span>
+                    </div>
+                </div>
+
+                <div class="text-xs font-mono-code text-brand-orange tracking-wider flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-brand-orange animate-ping"></span>
+                    THE GUILD WAR INVITATIONAL
+                </div>
+
+                <div class="space-y-1">
+                    <div class="text-5xl sm:text-6xl font-black tracking-tight text-white">15</div>
+                    <div class="text-lg font-extrabold uppercase text-white tracking-wider">12 MAIN + 3 BACKUP SLOTS.</div>
+                </div>
+
+                <div class="border-t border-brand-border pt-4 space-y-3 font-mono-code text-xs text-brand-textMuted">
+                    <div class="flex justify-between items-center">
+                        <span>BERMUDA + PURGATORY</span>
+                    </div>
+                    <div class="flex flex-col gap-1 border-t border-brand-border/40 pt-2">
+                        <span class="text-brand-orange font-bold">REGISTRATION WINDOW:</span>
+                        <span id="widget-reg-open-display" class="text-white">OPENS: Coming Soon</span>
+                        <span id="widget-reg-close-display" class="text-white">CLOSES: Coming Soon</span>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-brand-border/40 pt-2">
+                        <span class="text-brand-textMuted">PASSWORD TIME:</span>
+                        <span id="widget-schedule-display" class="text-white">Coming Soon</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-white pt-2 border-t border-brand-border/40">
+                        <i class="fa-solid fa-user-ninja text-brand-orange"></i>
+                        <span>HOSTED BY AKSHAY AKZ</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CREATED ROOMS -->
+        <section id="created-rooms-section" class="space-y-6 border-t border-brand-border/60 pt-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">01 // TOURNAMENT ROOMS</div>
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">CREATED ROOMS.</h2>
+                    <p class="text-brand-textMuted text-sm mt-1">Slots 1–12 unlock automatically at password time. Backup slots (13–15) unlock only if rolled by Admin.</p>
+                </div>
+            </div>
+
+            <div id="created-rooms-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- SECTION: LEADERBOARD & STANDINGS -->
+        <section id="leaderboard-section" class="space-y-6 border-t border-brand-border/60 pt-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">02 // STANDINGS</div>
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">LEADERBOARD.</h2>
+                    <p class="text-brand-textMuted text-sm mt-1">Official match standings & rankings (Published by Admin).</p>
+                </div>
+            </div>
+
+            <div id="public-leaderboard-container" class="bg-brand-card border border-brand-border rounded-xl overflow-hidden p-4 sm:p-6"></div>
+        </section>
+
+        <!-- SECTION: REGISTRATION -->
+        <section id="registration" class="space-y-6 border-t border-brand-border/60 pt-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">03 // REGISTRATION</div>
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">REGISTERED GUILDS.</h2>
+                    <p class="text-brand-textMuted text-sm mt-1">Slots #01–#12 are Main Roster; Slots #13–#15 are Backup Teams.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs font-mono-code">
+                    <button onclick="handleDirectRegisterClick()" class="bg-brand-orange hover:bg-brand-orangeHover text-white font-bold px-4 py-2 rounded text-xs transition flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-user-plus"></i> Register Slot
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span id="reg-status-dot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        <span id="reg-status-badge" class="text-brand-textMuted font-bold uppercase">Registration closed</span>
+                    </div>
+                    <span class="text-brand-border hidden sm:inline">|</span>
+                    <span id="claimed-count-text" class="text-brand-orange font-bold">0 / 15 slots claimed</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Registered Guilds List (15 Slots) -->
+            <div id="registered-guilds-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- SECTION 04: PLAY FOR THE TOP -->
+        <section class="space-y-6 border-t border-brand-border/60 pt-12 pb-8">
+            <div class="text-xs font-mono-code text-brand-orange tracking-widest uppercase">04 // PLAY FOR THE TOP</div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">THE POINTS MATTER.</h2>
+                    <p class="text-brand-textMuted text-sm sm:text-base leading-relaxed max-w-2xl">
+                        Climb the total-points standings across Bermuda and Purgatory. Top-ranked guilds compete for the prize pool.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-4 bg-brand-card border border-brand-border p-6 rounded-xl flex items-center gap-5">
+                    <div class="text-brand-orange text-3xl sm:text-4xl p-3 bg-brand-orange/10 border border-brand-orange/20 rounded-lg shrink-0">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-mono-code text-brand-textMuted tracking-wider uppercase font-bold">PRIZE POOL</div>
+                        <div id="prize-pool-display" class="text-2xl sm:text-3xl font-black text-brand-orange tracking-tight mt-0.5">₹30,000 + trophies</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-brand-border py-8 bg-brand-bg text-xs font-mono-code text-brand-textMuted">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>AKZ / GUILD WAR</div>
+            <div>A COMMUNITY TOURNAMENT BY AKSHAY AKZ</div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- AUTHENTICATION MODAL -->
+    <div id="modal-auth" class="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-custom hidden">
+        <div class="bg-brand-card border border-brand-border w-full max-w-md rounded-xl p-6 sm:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button onclick="closeAuthModal()" class="absolute top-6 right-6 text-brand-textMuted hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="text-xs font-mono-code text-brand-orange uppercase tracking-wider font-bold">
+                <span id="auth-modal-title">USER ACCOUNT</span>
+            </div>
+
+            <div>
+                <h3 id="auth-modal-heading" class="text-2xl sm:text-3xl font-black tracking-tight">Welcome back</h3>
+                <p id="auth-modal-sub" class="text-brand-textMuted text-xs mt-1">Sign in to book slots and view match details.</p>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Username</label>
+                    <input type="text" id="auth-username" placeholder="e.g. akz_gamer" required minlength="3"
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-mono-code text-brand-textMuted">Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" required minlength="4"
+                        class="w-full bg-brand-bg border border-brand-border rounded px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange transition">
+                </div>
+
+                <button type="submit" id="btn-auth-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-3 rounded text-sm tracking-wide flex items-center justify-between px-4 transition mt-2">
+                    <span id="auth-btn-text">Sign In</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="text-center pt-2 border-t border-brand-border/60">
+                <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="text-xs font-mono-code text-brand-textMuted hover:text-white transition">
+                    Don't have an account? <span class="text-brand-orange font-bold">Register here</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLAIM SLOT MODAL -->
+    <div id="modal-claim" class="fix
